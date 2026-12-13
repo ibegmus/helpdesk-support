@@ -101,8 +101,8 @@ frontend-библиотек. Интерфейс полностью на русс
 ### 2. Клонирование и зависимости
 
 ```bash
-git clone <URL-репозитория>
-cd ПП
+git clone https://github.com/ibegmus/helpdesk-support.git
+cd helpdesk-support
 npm install
 ```
 
