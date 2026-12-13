@@ -12,7 +12,7 @@
       "h1": "IT-проблемы решаются, когда о них знают",
       "navDisplay": "flex",
       "toggleDisplay": "none",
-      "bodyHeight": 4385,
+      "bodyHeight": 4407,
       "bad": [],
       "errors": []
     },
@@ -92,7 +92,7 @@
       "h1": "Обзор системы",
       "navDisplay": "flex",
       "toggleDisplay": "none",
-      "bodyHeight": 2208,
+      "bodyHeight": 2207,
       "bad": [],
       "errors": []
     },
@@ -156,7 +156,7 @@
       "h1": "IT-проблемы решаются, когда о них знают",
       "navDisplay": "flex",
       "toggleDisplay": "none",
-      "bodyHeight": 4739,
+      "bodyHeight": 4761,
       "bad": [],
       "errors": []
     },
@@ -172,7 +172,7 @@
       "h1": "Все заявки",
       "navDisplay": "flex",
       "toggleDisplay": "none",
-      "bodyHeight": 2570,
+      "bodyHeight": 2592,
       "bad": [],
       "errors": []
     },
@@ -220,7 +220,7 @@
       "h1": "Здравствуйте, Алексей!",
       "navDisplay": "flex",
       "toggleDisplay": "none",
-      "bodyHeight": 1515,
+      "bodyHeight": 1706,
       "bad": [],
       "errors": []
     },
@@ -236,7 +236,7 @@
       "h1": "Обзор системы",
       "navDisplay": "flex",
       "toggleDisplay": "none",
-      "bodyHeight": 3112,
+      "bodyHeight": 3076,
       "bad": [],
       "errors": []
     },
@@ -300,7 +300,7 @@
       "h1": "IT-проблемы решаются, когда о них знают",
       "navDisplay": "none",
       "toggleDisplay": "flex",
-      "bodyHeight": 5320,
+      "bodyHeight": 5342,
       "bad": [],
       "errors": []
     },
@@ -316,7 +316,7 @@
       "h1": "Все заявки",
       "navDisplay": "none",
       "toggleDisplay": "flex",
-      "bodyHeight": 3066,
+      "bodyHeight": 3088,
       "bad": [],
       "errors": []
     },
@@ -364,7 +364,7 @@
       "h1": "Здравствуйте, Алексей!",
       "navDisplay": "none",
       "toggleDisplay": "flex",
-      "bodyHeight": 1912,
+      "bodyHeight": 2103,
       "bad": [],
       "errors": []
     },
@@ -380,7 +380,7 @@
       "h1": "Обзор системы",
       "navDisplay": "none",
       "toggleDisplay": "flex",
-      "bodyHeight": 4693,
+      "bodyHeight": 4635,
       "bad": [],
       "errors": []
     },
@@ -451,7 +451,7 @@
       "h1": "IT-проблемы решаются, когда о них знают",
       "navDisplay": "none",
       "toggleDisplay": "flex",
-      "bodyHeight": 6253,
+      "bodyHeight": 6295,
       "bad": [],
       "errors": []
     },
@@ -467,7 +467,7 @@
       "h1": "Все заявки",
       "navDisplay": "none",
       "toggleDisplay": "flex",
-      "bodyHeight": 3943,
+      "bodyHeight": 3985,
       "bad": [],
       "errors": []
     },
@@ -515,7 +515,7 @@
       "h1": "Здравствуйте, Алексей!",
       "navDisplay": "none",
       "toggleDisplay": "flex",
-      "bodyHeight": 2504,
+      "bodyHeight": 2662,
       "bad": [],
       "errors": []
     },
@@ -531,7 +531,7 @@
       "h1": "Обзор системы",
       "navDisplay": "none",
       "toggleDisplay": "flex",
-      "bodyHeight": 5180,
+      "bodyHeight": 5144,
       "bad": [],
       "errors": []
     },
