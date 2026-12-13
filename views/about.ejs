@@ -1,0 +1,230 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<%- include('partials/flash') %>
+
+<main id="main" class="page-main">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><span>/</span><span>О системе</span>
+    </nav>
+
+    <section class="about-hero">
+      <div class="about-hero-copy">
+        <span class="section-eyebrow">О системе</span>
+        <h1>Служба поддержки, в которой ничего не теряется</h1>
+        <p>
+          HelpDesk — внутреннее веб-приложение для регистрации и обработки IT-заявок сотрудников.
+          Оно заменяет переписку в мессенджерах на прозрачный процесс: у каждого обращения есть номер,
+          категория, приоритет, ответственный и история изменений.
+        </p>
+        <div class="about-hero-actions">
+          <a class="btn btn-primary" href="<%= currentUser ? '/tickets/new' : '/login?next=%2Ftickets%2Fnew' %>"><%- icon('plus') %> Создать заявку</a>
+          <a class="btn btn-soft" href="/faq"><%- icon('help') %> Частые вопросы</a>
+        </div>
+      </div>
+      <div class="about-hero-stats">
+        <div class="about-stat"><strong><%= overview.total %></strong><span>заявок</span></div>
+        <div class="about-stat"><strong><%= overview.users_count %></strong><span>пользователей</span></div>
+        <div class="about-stat"><strong><%= overview.categories_count %></strong><span>категорий</span></div>
+        <div class="about-stat"><strong><%= overview.done %></strong><span>решено</span></div>
+      </div>
+    </section>
+
+    <section class="section section-flush">
+      <div class="section-heading">
+        <div>
+          <span class="section-eyebrow">Жизненный цикл</span>
+          <h2>Как заявка проходит обработку</h2>
+        </div>
+        <p>Каждый этап фиксируется в системе: сотрудник видит, что происходит с его обращением, а специалист — полную картину.</p>
+      </div>
+
+      <ol class="process-line">
+        <li>
+          <span class="process-number">1</span>
+          <div>
+            <h3>Регистрация</h3>
+            <p>Сотрудник создаёт заявку, выбирает категорию и приоритет, подробно описывает проблему.</p>
+          </div>
+        </li>
+        <li>
+          <span class="process-number">2</span>
+          <div>
+            <h3>Назначение</h3>
+            <p>Администратор назначает исполнителя. Заявка получает статус «В работе».</p>
+          </div>
+        </li>
+        <li>
+          <span class="process-number">3</span>
+          <div>
+            <h3>Обсуждение</h3>
+            <p>Специалист уточняет детали в комментариях, сотрудник получает ответы в карточке.</p>
+          </div>
+        </li>
+        <li>
+          <span class="process-number">4</span>
+          <div>
+            <h3>Закрытие</h3>
+            <p>После решения статус меняется на «Выполнена», история изменений сохраняется.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section section-tinted section-rounded">
+      <div class="section-heading">
+        <div>
+          <span class="section-eyebrow">Разграничение доступа</span>
+          <h2>Три роли — три уровня возможностей</h2>
+        </div>
+        <p>Права проверяются на сервере для каждого запроса, а не только скрываются в интерфейсе.</p>
+      </div>
+
+      <div class="roles-grid">
+        <article class="role-card">
+          <span class="role-icon role-icon-guest"><%- icon('eye') %></span>
+          <h3>Гость</h3>
+          <p class="role-subtitle">Без авторизации</p>
+          <ul class="check-list check-list-tight">
+            <li>Просмотр главной и раздела «О системе»</li>
+            <li>Чтение частых вопросов</li>
+            <li>Вход и регистрация</li>
+            <li class="is-muted">Заявки и комментарии недоступны</li>
+            <li class="is-muted">Нет доступа к админ-панели</li>
+          </ul>
+        </article>
+
+        <article class="role-card role-card-featured">
+          <span class="role-badge"><%- icon('sparkles') %> Основная роль</span>
+          <span class="role-icon role-icon-user"><%- icon('user') %></span>
+          <h3>Пользователь</h3>
+          <p class="role-subtitle">Сотрудник организации</p>
+          <ul class="check-list check-list-tight">
+            <li>Создание заявок</li>
+            <li>Просмотр всех обращений</li>
+            <li>Комментарии к заявкам</li>
+            <li>Редактирование своих новых заявок</li>
+            <li>Поиск, фильтры и личный кабинет</li>
+          </ul>
+        </article>
+
+        <article class="role-card">
+          <span class="role-icon role-icon-admin"><%- icon('shield') %></span>
+          <h3>Администратор</h3>
+          <p class="role-subtitle">Специалист поддержки</p>
+          <ul class="check-list check-list-tight">
+            <li>Все возможности пользователя</li>
+            <li>Смена статуса, приоритета и исполнителя</li>
+            <li>CRUD заявок и категорий</li>
+            <li>Управление пользователями и ролями</li>
+            <li>Полная история изменений</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <div>
+          <span class="section-eyebrow">Технологии</span>
+          <h2>Как устроен проект</h2>
+        </div>
+        <p>Серверное приложение на Express.js, реляционная база PostgreSQL и прямые SQL-запросы без ORM.</p>
+      </div>
+
+      <div class="tech-grid">
+        <article class="tech-card">
+          <span class="tech-icon"><%- icon('settings') %></span>
+          <h3>Node.js + Express.js</h3>
+          <p>Серверный рендеринг страниц на EJS, REST API, сессии и middleware для проверки прав.</p>
+          <span class="tech-tag">Backend</span>
+        </article>
+        <article class="tech-card">
+          <span class="tech-icon tech-icon-db"><%- icon('grid') %></span>
+          <h3>PostgreSQL</h3>
+          <p>Шесть связанных таблиц, внешние ключи, CHECK-ограничения, индексы и триггер обновления.</p>
+          <span class="tech-tag">База данных</span>
+        </article>
+        <article class="tech-card">
+          <span class="tech-icon tech-icon-api"><%- icon('external') %></span>
+          <h3>REST API</h3>
+          <p>Полный набор эндпоинтов для заявок, комментариев, категорий, пользователей и статистики.</p>
+          <span class="tech-tag">Интеграция</span>
+        </article>
+        <article class="tech-card">
+          <span class="tech-icon tech-icon-ui"><%- icon('sparkles') %></span>
+          <h3>Адаптивный интерфейс</h3>
+          <p>Единая стилистика, доступность и плавная типографика на clamp() — от широких экранов до 425 px.</p>
+          <span class="tech-tag">Frontend</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section section-tinted section-rounded">
+      <div class="db-layout">
+        <div>
+          <span class="section-eyebrow">Структура данных</span>
+          <h2>Шесть связанных таблиц</h2>
+          <p class="section-lead">
+            Схема нормализована: пользователи создают заявки и комментарии, заявки относятся к категориям,
+            а каждое изменение служебных полей попадает в историю. Сессии хранятся на сервере.
+          </p>
+          <ul class="db-list">
+            <li><code>users</code><span>пользователи и роли</span></li>
+            <li><code>categories</code><span>категории обращений</span></li>
+            <li><code>tickets</code><span>заявки и их статусы</span></li>
+            <li><code>comments</code><span>обсуждение заявок</span></li>
+            <li><code>ticket_history</code><span>журнал изменений</span></li>
+            <li><code>sessions</code><span>серверные сессии</span></li>
+          </ul>
+        </div>
+        <div class="db-diagram" aria-label="Схема связей таблиц">
+          <div class="db-node db-node-main"><strong>tickets</strong><span>id · title · status · priority</span></div>
+          <div class="db-relations">
+            <div class="db-node"><strong>users</strong><span>author_id · assignee_id</span></div>
+            <div class="db-node"><strong>categories</strong><span>category_id</span></div>
+            <div class="db-node"><strong>comments</strong><span>ticket_id</span></div>
+            <div class="db-node"><strong>ticket_history</strong><span>ticket_id</span></div>
+          </div>
+          <div class="db-node db-node-secure"><strong>sessions</strong><span>user_id</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="security-panel">
+        <div class="security-copy">
+          <span class="section-eyebrow">Безопасность</span>
+          <h2>Данные под защитой</h2>
+          <p>Пароли не хранятся в открытом виде, а действия пользователей проверяются на сервере.</p>
+        </div>
+        <div class="security-list">
+          <div><%- icon('lock') %><span><strong>scrypt</strong> для хеширования паролей</span></div>
+          <div><%- icon('shield') %><span><strong>RBAC</strong> и проверка владельца</span></div>
+          <div><%- icon('check-circle') %><span><strong>CSRF-токены</strong> для форм и API</span></div>
+          <div><%- icon('grid') %><span><strong>Параметризованный SQL</strong> без конкатенации</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-flush">
+      <div class="cta-panel">
+        <div class="cta-glow" aria-hidden="true"></div>
+        <div class="cta-copy">
+          <span class="eyebrow eyebrow-light"><span class="live-dot"></span> Готовы начать?</span>
+          <h2>Создайте первую заявку</h2>
+          <p>Опишите проблему — специалисты поддержки получат её и возьмут в работу.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-white btn-lg" href="<%= currentUser ? '/tickets/new' : '/login?next=%2Ftickets%2Fnew' %>"><%- icon('plus') %> Создать заявку</a>
+          <a class="btn btn-glass btn-lg" href="/register">Зарегистрироваться <%- icon('arrow-right') %></a>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<%- include('partials/footer') %>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<% if (result.pages > 1) { %>
+  <%
+    const current = result.page;
+    const pages = result.pages;
+    let start = Math.max(1, current - 2);
+    let end = Math.min(pages, start + 4);
+    start = Math.max(1, end - 4);
+  %>
+  <nav class="pagination" aria-label="Постраничная навигация">
+    <% if (current > 1) { %>
+      <a class="pagination-link pagination-arrow" href="<%= buildQuery({ page: current - 1 }) %>" aria-label="Предыдущая страница"><%- icon('arrow-left') %></a>
+    <% } else { %>
+      <span class="pagination-link pagination-arrow is-disabled"><%- icon('arrow-left') %></span>
+    <% } %>
+
+    <% if (start > 1) { %>
+      <a class="pagination-link" href="<%= buildQuery({ page: 1 }) %>">1</a>
+      <% if (start > 2) { %><span class="pagination-ellipsis">…</span><% } %>
+    <% } %>
+
+    <% for (let page = start; page <= end; page += 1) { %>
+      <% if (page === current) { %>
+        <span class="pagination-link is-current" aria-current="page"><%= page %></span>
+      <% } else { %>
+        <a class="pagination-link" href="<%= buildQuery({ page }) %>"><%= page %></a>
+      <% } %>
+    <% } %>
+
+    <% if (end < pages) { %>
+      <% if (end < pages - 1) { %><span class="pagination-ellipsis">…</span><% } %>
+      <a class="pagination-link" href="<%= buildQuery({ page: pages }) %>"><%= pages %></a>
+    <% } %>
+
+    <% if (current < pages) { %>
+      <a class="pagination-link pagination-arrow" href="<%= buildQuery({ page: current + 1 }) %>" aria-label="Следующая страница"><%- icon('arrow-right') %></a>
+    <% } else { %>
+      <span class="pagination-link pagination-arrow is-disabled"><%- icon('arrow-right') %></span>
+    <% } %>
+  </nav>
+<% } %>

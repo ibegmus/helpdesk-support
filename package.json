@@ -1,0 +1,23 @@
+{
+  "name": "helpdesk-support",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Система обработки заявок технической поддержки: Express.js + PostgreSQL без ORM",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "db:setup": "node scripts/db-setup.js",
+    "db:seed": "node scripts/db-setup.js --seed",
+    "db:reset": "node scripts/db-setup.js --reset --seed"
+  },
+  "engines": {
+    "node": ">=18.18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

@@ -1,0 +1,84 @@
+<%- include('../partials/head', { description: 'Вход в систему обработки заявок HelpDesk.' }) %>
+<%- include('../partials/header') %>
+<%- include('../partials/flash') %>
+
+<main id="main" class="page-main auth-main">
+  <div class="container">
+    <div class="auth-shell">
+      <section class="auth-aside">
+        <div class="auth-aside-glow" aria-hidden="true"></div>
+        <span class="eyebrow eyebrow-light"><span class="live-dot"></span> HelpDesk</span>
+        <h1>Одно окно для всех IT-запросов</h1>
+        <p>Войдите, чтобы создавать заявки, следить за их статусом и общаться со специалистами поддержки.</p>
+        <ul class="auth-benefits">
+          <li><span><%- icon('ticket') %></span><div><strong>Все обращения в одном месте</strong><small>Поиск, фильтры и история изменений</small></div></li>
+          <li><span><%- icon('message') %></span><div><strong>Живое обсуждение</strong><small>Комментарии специалиста прямо в карточке</small></div></li>
+          <li><span><%- icon('shield') %></span><div><strong>Безопасный доступ</strong><small>Роли, серверные сессии и защита форм</small></div></li>
+        </ul>
+        <div class="auth-quote">
+          <p>«Раньше заявки терялись в чатах. Теперь у каждой есть номер, статус и ответственный».</p>
+          <span>Алексей Смирнов · руководитель IT-отдела</span>
+        </div>
+      </section>
+
+      <section class="auth-card">
+        <div class="auth-card-head">
+          <span class="section-eyebrow">Вход в систему</span>
+          <h2>С возвращением</h2>
+          <p>Введите корпоративный email и пароль.</p>
+        </div>
+
+        <% if (errors.form) { %>
+          <div class="form-alert"><%- icon('alert') %> <%= errors.form %></div>
+        <% } %>
+
+        <form method="post" action="/login" class="auth-form" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="next" value="<%= nextUrl %>">
+
+          <label class="field <%= errors.email ? 'has-error' : '' %>">
+            <span class="field-label">Email</span>
+            <span class="input-with-icon">
+              <%- icon('mail') %>
+              <input type="email" name="email" value="<%= values.email || '' %>" placeholder="name@company.ru" autocomplete="username" required autofocus>
+            </span>
+            <% if (errors.email) { %><span class="field-error"><%- icon('alert') %> <%= errors.email %></span><% } %>
+          </label>
+
+          <label class="field <%= errors.password ? 'has-error' : '' %>">
+            <span class="field-label">Пароль</span>
+            <span class="input-with-icon input-with-action">
+              <%- icon('lock') %>
+              <input type="password" name="password" placeholder="Введите пароль" autocomplete="current-password" required data-password>
+              <button class="input-action" type="button" data-password-toggle aria-label="Показать пароль"><%- icon('eye') %></button>
+            </span>
+            <% if (errors.password) { %><span class="field-error"><%- icon('alert') %> <%= errors.password %></span><% } %>
+          </label>
+
+          <button class="btn btn-primary btn-lg btn-block" type="submit"><%- icon('login') %> Войти</button>
+        </form>
+
+        <div class="demo-box">
+          <div class="demo-box-head"><%- icon('sparkles') %><strong>Демо-доступ</strong><span>для проверки ролей</span></div>
+          <div class="demo-accounts">
+            <button class="demo-account" type="button" data-demo-email="admin@support.ru" data-demo-password="admin123">
+              <span class="demo-role">Администратор</span>
+              <span>admin@support.ru</span>
+            </button>
+            <button class="demo-account" type="button" data-demo-email="user@support.ru" data-demo-password="user123">
+              <span class="demo-role">Пользователь</span>
+              <span>user@support.ru</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="auth-switch">Нет аккаунта? <a href="/register<%= nextUrl ? `?next=${encodeURIComponent(nextUrl)}` : '' %>">Зарегистрироваться</a></p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

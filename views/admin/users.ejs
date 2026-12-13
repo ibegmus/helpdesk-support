@@ -1,0 +1,181 @@
+<%- include('../partials/head', { bodyClass: 'admin-body' }) %>
+<%- include('../partials/header') %>
+<%- include('../partials/flash') %>
+
+<main id="main" class="page-main">
+  <div class="container">
+    <div class="admin-layout">
+      <%- include('../partials/admin-nav') %>
+
+      <div class="admin-content">
+        <div class="page-heading">
+          <div class="page-heading-copy">
+            <span class="section-eyebrow"><%- icon('users') %> Администрирование</span>
+            <h1>Пользователи</h1>
+            <p>Управление сотрудниками и ролями. Администраторов: <strong><%= adminsCount %></strong>, всего пользователей: <strong><%= users.length %></strong>.</p>
+          </div>
+        </div>
+
+        <details class="panel add-user-panel" open>
+          <summary class="panel-head add-user-summary">
+            <h2><%- icon('plus') %> Добавить пользователя</h2>
+            <span class="add-user-hint">Новый сотрудник сможет войти сразу</span>
+            <span class="add-user-chevron"><%- icon('chevron-down') %></span>
+          </summary>
+          <form class="stack-form" method="post" action="/admin/users">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="form-grid-2">
+              <label class="field">
+                <span class="field-label">Имя и фамилия <em>*</em></span>
+                <input type="text" name="fullName" maxlength="120" placeholder="Иван Петров" required>
+              </label>
+              <label class="field">
+                <span class="field-label">Email <em>*</em></span>
+                <input type="email" name="email" maxlength="190" placeholder="name@company.ru" required>
+              </label>
+              <label class="field">
+                <span class="field-label">Отдел</span>
+                <input type="text" name="department" maxlength="120" placeholder="Например, бухгалтерия">
+              </label>
+              <label class="field">
+                <span class="field-label">Роль</span>
+                <span class="select-wrap">
+                  <select name="role">
+                    <option value="user">Пользователь</option>
+                    <option value="admin">Администратор</option>
+                  </select>
+                  <%- icon('chevron-down', 'select-chevron') %>
+                </span>
+              </label>
+              <label class="field">
+                <span class="field-label">Пароль <em>*</em></span>
+                <input type="password" name="password" minlength="6" placeholder="Минимум 6 символов" autocomplete="new-password" required>
+              </label>
+            </div>
+            <button class="btn btn-primary" type="submit"><%- icon('plus') %> Создать пользователя</button>
+          </form>
+        </details>
+
+        <div class="admin-list-toolbar">
+          <form class="search-form" method="get" action="/admin/users">
+            <span class="input-with-icon">
+              <%- icon('search') %>
+              <input type="search" name="q" value="<%= search %>" placeholder="Поиск по имени, email или отделу" autocomplete="off">
+            </span>
+            <button class="btn btn-soft" type="submit">Найти</button>
+            <% if (search) { %><a class="btn btn-ghost" href="/admin/users">Сброс</a><% } %>
+          </form>
+          <% if (search) { %>
+            <span class="toolbar-note">Результаты по запросу «<%= search %>»</span>
+          <% } %>
+        </div>
+
+        <section class="panel panel-table">
+          <% if (users.length === 0) { %>
+            <div class="empty-state empty-state-compact">
+              <span class="empty-icon"><%- icon('users') %></span>
+              <h2>Пользователи не найдены</h2>
+              <p>Попробуйте изменить поисковый запрос.</p>
+            </div>
+          <% } else { %>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Пользователь</th>
+                    <th>Отдел</th>
+                    <th>Роль</th>
+                    <th>Активность</th>
+                    <th>Дата регистрации</th>
+                    <th class="table-actions-head">Действия</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% users.forEach((user) => { %>
+                    <tr>
+                      <td data-label="Пользователь">
+                        <span class="person-cell">
+                          <span class="avatar avatar-xs <%= user.role === 'admin' ? 'avatar-accent' : '' %>"><%= initials(user.fullName) %></span>
+                          <span><strong><%= user.fullName %></strong><small><%= user.email %></small></span>
+                        </span>
+                      </td>
+                      <td data-label="Отдел"><%= user.department || '—' %></td>
+                      <td data-label="Роль">
+                        <span class="badge <%= user.role === 'admin' ? 'badge-admin' : 'badge-soft' %>">
+                          <%- icon(user.role === 'admin' ? 'shield' : 'user') %> <%= roleLabel(user.role) %>
+                        </span>
+                      </td>
+                      <td data-label="Активность">
+                        <span class="activity-cell">
+                          <span><%- icon('ticket') %> <%= user.ticketsCount %> заявок</span>
+                          <span><%- icon('message') %> <%= user.commentsCount %> комм.</span>
+                        </span>
+                      </td>
+                      <td data-label="Дата регистрации"><%= formatDate(user.createdAt) %></td>
+                      <td data-label="Действия" class="table-actions">
+                        <div class="table-action-group">
+                          <details class="row-editor row-editor-wide">
+                            <summary class="icon-button" title="Редактировать" aria-label="Редактировать пользователя"><%- icon('edit') %></summary>
+                            <div class="row-editor-panel">
+                              <div class="row-editor-title">
+                                <strong><%= user.fullName %></strong>
+                                <span><%= user.email %></span>
+                              </div>
+                              <form class="stack-form" method="post" action="/admin/users/<%= user.id %>">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <label class="field">
+                                  <span class="field-label">Имя и фамилия</span>
+                                  <input type="text" name="fullName" value="<%= user.fullName %>" maxlength="120" required>
+                                </label>
+                                <label class="field">
+                                  <span class="field-label">Отдел</span>
+                                  <input type="text" name="department" value="<%= user.department || '' %>" maxlength="120">
+                                </label>
+                                <label class="field">
+                                  <span class="field-label">Роль</span>
+                                  <span class="select-wrap">
+                                    <select name="role">
+                                      <option value="user" <%= user.role === 'user' ? 'selected' : '' %>>Пользователь</option>
+                                      <option value="admin" <%= user.role === 'admin' ? 'selected' : '' %>>Администратор</option>
+                                    </select>
+                                    <%- icon('chevron-down', 'select-chevron') %>
+                                  </span>
+                                </label>
+                                <button class="btn btn-primary btn-sm btn-block" type="submit"><%- icon('check') %> Сохранить</button>
+                              </form>
+                            </div>
+                          </details>
+
+                          <% const isSelf = user.id === currentUser.id; %>
+                          <% const isLastAdmin = user.role === 'admin' && adminsCount <= 1; %>
+                          <% if (isSelf || isLastAdmin) { %>
+                            <button class="icon-button" type="button" disabled title="<%= isSelf ? 'Нельзя удалить себя' : 'Нельзя удалить последнего администратора' %>"><%- icon('lock') %></button>
+                          <% } else { %>
+                            <form method="post" action="/admin/users/<%= user.id %>/delete" data-confirm="Удалить пользователя <%= user.fullName %>? Если у него есть заявки или комментарии, удаление будет заблокировано.">
+                              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                              <button class="icon-button icon-button-danger" type="submit" title="Удалить" aria-label="Удалить пользователя"><%- icon('trash') %></button>
+                            </form>
+                          <% } %>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </section>
+
+        <div class="form-note">
+          <%- icon('shield') %>
+          <p>Пароли новых пользователей хешируются алгоритмом scrypt. Сменить роль последнего администратора или удалить себя невозможно — это защита от потери доступа.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

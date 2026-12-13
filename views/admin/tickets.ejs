@@ -1,0 +1,155 @@
+<%- include('../partials/head', { bodyClass: 'admin-body' }) %>
+<%- include('../partials/header') %>
+<%- include('../partials/flash') %>
+
+<main id="main" class="page-main">
+  <div class="container">
+    <div class="admin-layout">
+      <%- include('../partials/admin-nav') %>
+
+      <div class="admin-content">
+        <div class="page-heading">
+          <div class="page-heading-copy">
+            <span class="section-eyebrow"><%- icon('ticket') %> Администрирование</span>
+            <h1>Управление заявками</h1>
+            <p>Всего <strong><%= result.total %></strong> <%= pluralize(result.total, 'заявка', 'заявки', 'заявок') %>. Редактируйте поля, меняйте исполнителя или удаляйте обращения.</p>
+          </div>
+          <a class="btn btn-primary" href="/tickets/new"><%- icon('plus') %> Новая заявка</a>
+        </div>
+
+        <form class="filters filters-compact" method="get" action="/admin/tickets">
+          <label class="field field-search">
+            <span class="field-label">Поиск</span>
+            <span class="input-with-icon">
+              <%- icon('search') %>
+              <input type="search" name="q" value="<%= filters.q %>" placeholder="Номер, заголовок или описание" autocomplete="off">
+            </span>
+          </label>
+
+          <label class="field">
+            <span class="field-label">Статус</span>
+            <span class="select-wrap">
+              <select name="status">
+                <option value="">Все</option>
+                <% STATUSES.forEach((status) => { %>
+                  <option value="<%= status.value %>" <%= filters.status === status.value ? 'selected' : '' %>><%= status.label %></option>
+                <% }) %>
+              </select>
+              <%- icon('chevron-down', 'select-chevron') %>
+            </span>
+          </label>
+
+          <label class="field">
+            <span class="field-label">Приоритет</span>
+            <span class="select-wrap">
+              <select name="priority">
+                <option value="">Все</option>
+                <% PRIORITIES.forEach((priority) => { %>
+                  <option value="<%= priority.value %>" <%= filters.priority === priority.value ? 'selected' : '' %>><%= priority.label %></option>
+                <% }) %>
+              </select>
+              <%- icon('chevron-down', 'select-chevron') %>
+            </span>
+          </label>
+
+          <label class="field">
+            <span class="field-label">Категория</span>
+            <span class="select-wrap">
+              <select name="category">
+                <option value="">Все</option>
+                <% categories.forEach((category) => { %>
+                  <option value="<%= category.id %>" <%= filters.categoryId === category.id ? 'selected' : '' %>><%= category.name %></option>
+                <% }) %>
+              </select>
+              <%- icon('chevron-down', 'select-chevron') %>
+            </span>
+          </label>
+
+          <label class="field">
+            <span class="field-label">Сортировка</span>
+            <span class="select-wrap">
+              <select name="sort">
+                <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Новые</option>
+                <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Старые</option>
+                <option value="updated" <%= filters.sort === 'updated' ? 'selected' : '' %>>Обновлённые</option>
+                <option value="priority" <%= filters.sort === 'priority' ? 'selected' : '' %>>По приоритету</option>
+              </select>
+              <%- icon('chevron-down', 'select-chevron') %>
+            </span>
+          </label>
+
+          <div class="filters-actions">
+            <button class="btn btn-primary" type="submit"><%- icon('filter') %> Применить</button>
+            <a class="btn btn-ghost" href="/admin/tickets"><%- icon('refresh') %> Сброс</a>
+          </div>
+        </form>
+
+        <% if (result.items.length === 0) { %>
+          <div class="empty-state">
+            <span class="empty-icon"><%- icon('inbox') %></span>
+            <h2>Заявки не найдены</h2>
+            <p>Измените фильтры или создайте новую заявку.</p>
+            <a class="btn btn-soft" href="/admin/tickets"><%- icon('refresh') %> Сбросить фильтры</a>
+          </div>
+        <% } else { %>
+          <h2 class="sr-only">Список заявок</h2>
+          <section class="panel panel-table">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Номер</th>
+                    <th>Заявка</th>
+                    <th>Статус</th>
+                    <th>Приоритет</th>
+                    <th>Автор / исполнитель</th>
+                    <th>Обновлена</th>
+                    <th class="table-actions-head">Действия</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% result.items.forEach((ticket) => { %>
+                    <tr>
+                      <td data-label="Номер"><span class="mono">#<%= String(ticket.id).padStart(5, '0') %></span></td>
+                      <td data-label="Заявка">
+                        <a class="table-title" href="/tickets/<%= ticket.id %>"><%= ticket.title %></a>
+                        <small><%- icon('tag') %> <%= ticket.category.name %> · <%- icon('message') %> <%= ticket.commentsCount %></small>
+                      </td>
+                      <td data-label="Статус">
+                        <span class="badge badge-<%= statusMeta(ticket.status).tone %>"><span class="badge-dot"></span><%= statusMeta(ticket.status).label %></span>
+                      </td>
+                      <td data-label="Приоритет">
+                        <span class="priority-text priority-text-<%= ticket.priority %>"><%- icon('flag') %> <%= priorityMeta(ticket.priority).label %></span>
+                      </td>
+                      <td data-label="Автор / исполнитель">
+                        <span class="table-person"><%= ticket.author.name %></span>
+                        <small><%= ticket.assignee ? `→ ${ticket.assignee.name}` : 'исполнитель не назначен' %></small>
+                      </td>
+                      <td data-label="Обновлена"><span title="<%= formatDateTime(ticket.updatedAt) %>"><%= formatRelative(ticket.updatedAt) %></span></td>
+                      <td data-label="Действия" class="table-actions">
+                        <div class="table-action-group">
+                          <a class="icon-button" href="/tickets/<%= ticket.id %>" title="Открыть" aria-label="Открыть заявку"><%- icon('eye') %></a>
+                          <a class="icon-button" href="/tickets/<%= ticket.id %>/edit" title="Редактировать" aria-label="Редактировать заявку"><%- icon('edit') %></a>
+                          <form method="post" action="/tickets/<%= ticket.id %>/delete" data-confirm="Удалить заявку #<%= String(ticket.id).padStart(5, '0') %>? Это действие необратимо.">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button class="icon-button icon-button-danger" type="submit" title="Удалить" aria-label="Удалить заявку"><%- icon('trash') %></button>
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <%- include('../partials/pagination') %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

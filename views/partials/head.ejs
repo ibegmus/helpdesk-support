@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= locals.title && locals.title.includes('HelpDesk') ? locals.title : `${locals.title || 'HelpDesk'} · HelpDesk` %></title>
+  <meta name="description" content="<%= locals.description || 'HelpDesk — внутренняя система обработки заявок технической поддержки.' %>">
+  <meta name="theme-color" content="#0f172a">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="<%= locals.title || 'HelpDesk' %>">
+  <meta property="og:description" content="<%= locals.description || 'Внутренняя система обработки заявок технической поддержки.' %>">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
+<a class="skip-link" href="#main">Перейти к содержимому</a>

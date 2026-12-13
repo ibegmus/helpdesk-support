@@ -1,0 +1,129 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<%- include('../partials/flash') %>
+
+<main id="main" class="page-main">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><span>/</span><span>Заявки</span>
+    </nav>
+
+    <div class="page-heading">
+      <div class="page-heading-copy">
+        <span class="section-eyebrow">Обращения сотрудников</span>
+        <h1><%= filters.scope === 'mine' ? 'Мои заявки' : 'Все заявки' %></h1>
+        <p>Найдено <strong><%= result.total %></strong> <%= pluralize(result.total, 'заявка', 'заявки', 'заявок') %>. Используйте поиск и фильтры, чтобы быстро найти нужное обращение.</p>
+      </div>
+      <a class="btn btn-primary" href="/tickets/new"><%- icon('plus') %> Новая заявка</a>
+    </div>
+
+    <div class="toolbar">
+      <div class="segmented" role="tablist" aria-label="Область заявок">
+        <a role="tab" aria-selected="<%= filters.scope === 'all' %>" class="segmented-item <%= filters.scope === 'all' ? 'is-active' : '' %>" href="/tickets<%= filters.q ? `?q=${encodeURIComponent(filters.q)}` : '' %>">
+          <%- icon('list') %> Все заявки
+        </a>
+        <a role="tab" aria-selected="<%= filters.scope === 'mine' %>" class="segmented-item <%= filters.scope === 'mine' ? 'is-active' : '' %>" href="/tickets?scope=mine<%= filters.q ? `&q=${encodeURIComponent(filters.q)}` : '' %>">
+          <%- icon('user') %> Мои заявки
+        </a>
+      </div>
+      <div class="toolbar-note"><%- icon('shield') %> <%= isAdmin ? 'Режим администратора: доступны все заявки' : 'Вам доступны все обращения сотрудников' %></div>
+    </div>
+
+    <form class="filters" method="get" action="/tickets">
+      <% if (filters.scope === 'mine') { %><input type="hidden" name="scope" value="mine"><% } %>
+
+      <label class="field field-search">
+        <span class="field-label">Поиск</span>
+        <span class="input-with-icon">
+          <%- icon('search') %>
+          <input type="search" name="q" value="<%= filters.q %>" placeholder="Номер, заголовок или описание" autocomplete="off">
+        </span>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Статус</span>
+        <span class="select-wrap">
+          <select name="status">
+            <option value="">Все статусы</option>
+            <% STATUSES.forEach((status) => { %>
+              <option value="<%= status.value %>" <%= filters.status === status.value ? 'selected' : '' %>><%= status.label %></option>
+            <% }) %>
+          </select>
+          <%- icon('chevron-down', 'select-chevron') %>
+        </span>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Приоритет</span>
+        <span class="select-wrap">
+          <select name="priority">
+            <option value="">Все приоритеты</option>
+            <% PRIORITIES.forEach((priority) => { %>
+              <option value="<%= priority.value %>" <%= filters.priority === priority.value ? 'selected' : '' %>><%= priority.label %></option>
+            <% }) %>
+          </select>
+          <%- icon('chevron-down', 'select-chevron') %>
+        </span>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Категория</span>
+        <span class="select-wrap">
+          <select name="category">
+            <option value="">Все категории</option>
+            <% categories.forEach((category) => { %>
+              <option value="<%= category.id %>" <%= filters.categoryId === category.id ? 'selected' : '' %>><%= category.name %></option>
+            <% }) %>
+          </select>
+          <%- icon('chevron-down', 'select-chevron') %>
+        </span>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Сортировка</span>
+        <span class="select-wrap">
+          <select name="sort">
+            <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Сначала новые</option>
+            <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Сначала старые</option>
+            <option value="updated" <%= filters.sort === 'updated' ? 'selected' : '' %>>Недавно обновлённые</option>
+            <option value="priority" <%= filters.sort === 'priority' ? 'selected' : '' %>>По приоритету</option>
+          </select>
+          <%- icon('chevron-down', 'select-chevron') %>
+        </span>
+      </label>
+
+      <div class="filters-actions">
+        <button class="btn btn-primary" type="submit"><%- icon('filter') %> Применить</button>
+        <a class="btn btn-ghost" href="/tickets<%= filters.scope === 'mine' ? '?scope=mine' : '' %>"><%- icon('refresh') %> Сбросить</a>
+      </div>
+    </form>
+
+    <% if (result.items.length > 0) { %>
+      <h2 class="sr-only">Список заявок</h2>
+      <div class="ticket-list">
+        <% result.items.forEach((ticket) => { %>
+          <%- include('../partials/ticket-card', { ticket }) %>
+        <% }) %>
+      </div>
+      <%- include('../partials/pagination') %>
+    <% } else { %>
+      <div class="empty-state">
+        <span class="empty-icon"><%- icon('inbox') %></span>
+        <% if (filters.q || filters.status || filters.priority || filters.categoryId) { %>
+          <h2>Ничего не найдено</h2>
+          <p>Попробуйте изменить запрос или сбросить фильтры — возможно, заявка называется иначе.</p>
+          <a class="btn btn-soft" href="/tickets<%= filters.scope === 'mine' ? '?scope=mine' : '' %>"><%- icon('refresh') %> Сбросить фильтры</a>
+        <% } else { %>
+          <h2>Заявок пока нет</h2>
+          <p><%= filters.scope === 'mine' ? 'Вы ещё не создавали обращений. Опишите проблему — специалисты помогут.' : 'В системе ещё нет обращений. Создайте первую заявку.' %></p>
+          <a class="btn btn-primary" href="/tickets/new"><%- icon('plus') %> Создать заявку</a>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

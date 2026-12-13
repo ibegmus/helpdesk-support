@@ -1,0 +1,95 @@
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <circle cx="12" cy="12" r="3.6"></circle>
+          <path d="m5.6 5.6 3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"></path>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <span class="brand-name">Help<strong>Desk</strong></span>
+        <span class="brand-tagline">служба поддержки</span>
+      </span>
+    </a>
+
+    <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+      <a class="nav-link <%= currentPath === '/' ? 'is-active' : '' %>" href="/">
+        <%- icon('home') %><span>Главная</span>
+      </a>
+      <a class="nav-link <%= currentPath.startsWith('/tickets') ? 'is-active' : '' %>" href="/tickets">
+        <%- icon('ticket') %><span>Заявки</span>
+      </a>
+      <a class="nav-link <%= currentPath === '/about' ? 'is-active' : '' %>" href="/about">
+        <%- icon('shield') %><span>О системе</span>
+      </a>
+      <a class="nav-link <%= currentPath === '/faq' ? 'is-active' : '' %>" href="/faq">
+        <%- icon('help') %><span>Вопросы</span>
+      </a>
+      <% if (currentUser && currentUser.role === 'admin') { %>
+        <a class="nav-link nav-link-admin <%= currentPath.startsWith('/admin') ? 'is-active' : '' %>" href="/admin">
+          <%- icon('settings') %><span>Админ-панель</span>
+        </a>
+      <% } %>
+
+      <div class="mobile-nav-actions">
+        <% if (currentUser) { %>
+          <a class="btn btn-primary btn-block" href="/tickets/new"><%- icon('plus') %> Создать заявку</a>
+          <a class="btn btn-soft btn-block" href="/profile"><%- icon('user') %> Личный кабинет</a>
+          <% if (currentUser.role === 'admin') { %>
+            <a class="btn btn-soft btn-block" href="/admin"><%- icon('settings') %> Админ-панель</a>
+          <% } %>
+          <form method="post" action="/logout">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="btn btn-ghost btn-block" type="submit"><%- icon('logout') %> Выйти</button>
+          </form>
+        <% } else { %>
+          <a class="btn btn-soft btn-block" href="/login"><%- icon('login') %> Войти</a>
+          <a class="btn btn-primary btn-block" href="/register"><%- icon('user') %> Регистрация</a>
+        <% } %>
+      </div>
+    </nav>
+
+    <div class="header-actions">
+      <% if (currentUser) { %>
+        <a class="btn btn-primary btn-sm header-create" href="/tickets/new"><%- icon('plus') %> Заявка</a>
+        <details class="user-menu">
+          <summary class="user-menu-toggle" aria-haspopup="menu">
+            <span class="avatar avatar-sm" aria-hidden="true"><%= initials(currentUser.fullName) %></span>
+            <span class="user-menu-copy">
+              <span class="user-menu-name"><%= currentUser.fullName %></span>
+              <span class="user-menu-role"><%= roleLabel(currentUser.role) %></span>
+            </span>
+            <%- icon('chevron-down', 'chevron') %>
+          </summary>
+          <div class="user-dropdown">
+            <div class="user-dropdown-head">
+              <span class="avatar"><%= initials(currentUser.fullName) %></span>
+              <div>
+                <strong><%= currentUser.fullName %></strong>
+                <span><%= currentUser.email %></span>
+              </div>
+            </div>
+            <a href="/profile"><%- icon('user') %> Личный кабинет</a>
+            <a href="/tickets?scope=mine"><%- icon('ticket') %> Мои заявки</a>
+            <% if (currentUser.role === 'admin') { %>
+              <a href="/admin"><%- icon('settings') %> Админ-панель</a>
+            <% } %>
+            <form method="post" action="/logout">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit"><%- icon('logout') %> Выйти</button>
+            </form>
+          </div>
+        </details>
+      <% } else { %>
+        <a class="btn btn-ghost btn-sm" href="/login">Войти</a>
+        <a class="btn btn-primary btn-sm" href="/register">Регистрация</a>
+      <% } %>
+      <button class="mobile-toggle" type="button" id="mobile-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Открыть меню">
+        <span class="mobile-toggle-open"><%- icon('menu') %></span>
+        <span class="mobile-toggle-close"><%- icon('x') %></span>
+      </button>
+    </div>
+  </div>
+</header>

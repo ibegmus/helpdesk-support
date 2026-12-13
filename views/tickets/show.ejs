@@ -1,0 +1,245 @@
+<%- include('../partials/head', { description: truncate(ticket.description, 160) }) %>
+<%- include('../partials/header') %>
+<%- include('../partials/flash') %>
+
+<main id="main" class="page-main">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><span>/</span>
+      <a href="/tickets">Заявки</a><span>/</span>
+      <span>#<%= String(ticket.id).padStart(5, '0') %></span>
+    </nav>
+
+    <div class="page-heading ticket-heading">
+      <div class="page-heading-copy">
+        <div class="ticket-heading-meta">
+          <span class="ticket-no ticket-no-lg">#<%= String(ticket.id).padStart(5, '0') %></span>
+          <span class="badge badge-<%= statusMeta(ticket.status).tone %>"><span class="badge-dot"></span><%= statusMeta(ticket.status).label %></span>
+          <span class="badge badge-outline badge-priority-<%= ticket.priority %>"><%- icon('flag') %><%= priorityMeta(ticket.priority).label %> приоритет</span>
+          <span class="badge badge-soft"><%- icon('tag') %><%= ticket.category.name %></span>
+        </div>
+        <h1><%= ticket.title %></h1>
+        <p>Создана <%= formatDateTime(ticket.createdAt) %> · автор <%= ticket.author.name %></p>
+      </div>
+      <div class="page-heading-actions">
+        <% if (canEdit) { %>
+          <a class="btn btn-soft" href="/tickets/<%= ticket.id %>/edit"><%- icon('edit') %> Редактировать</a>
+        <% } %>
+        <% if (isAdmin) { %>
+          <form method="post" action="/tickets/<%= ticket.id %>/delete" data-confirm="Удалить заявку #<%= String(ticket.id).padStart(5, '0') %>? Комментарии и история также будут удалены.">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="btn btn-danger-soft" type="submit"><%- icon('trash') %> Удалить</button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+
+    <% const stepIndex = ['new', 'in_progress', 'done'].indexOf(ticket.status); %>
+    <div class="status-track">
+      <% ['new', 'in_progress', 'done'].forEach((step, index) => { %>
+        <div class="status-step <%= index < stepIndex ? 'is-complete' : '' %> <%= index === stepIndex ? 'is-current' : '' %>">
+          <span class="status-step-icon"><%- icon(index < stepIndex || index === stepIndex ? 'check' : 'clock') %></span>
+          <div>
+            <strong><%= statusMeta(step).label %></strong>
+            <small><%= statusMeta(step).description %></small>
+          </div>
+        </div>
+        <% if (index < 2) { %>
+          <div class="status-connector <%= index < stepIndex ? 'is-complete' : '' %>"></div>
+        <% } %>
+      <% }) %>
+    </div>
+
+    <div class="detail-layout">
+      <div class="detail-main">
+        <section class="panel">
+          <div class="panel-head">
+            <h2><%- icon('clipboard') %> Описание проблемы</h2>
+            <span class="panel-meta">Обновлена <%= formatRelative(ticket.updatedAt) %></span>
+          </div>
+          <div class="prose"><%= ticket.description %></div>
+        </section>
+
+        <section class="panel" id="comments">
+          <div class="panel-head">
+            <h2><%- icon('message') %> Комментарии <span class="count-badge"><%= comments.length %></span></h2>
+            <span class="panel-meta">Обсуждение заявки</span>
+          </div>
+
+          <% if (comments.length === 0) { %>
+            <div class="comments-empty">
+              <span><%- icon('message') %></span>
+              <p>Комментариев пока нет. Уточните детали или задайте вопрос специалисту.</p>
+            </div>
+          <% } else { %>
+            <div class="comment-list">
+              <% comments.forEach((comment) => { %>
+                <article class="comment" id="comment-<%= comment.id %>">
+                  <span class="avatar <%= comment.author.role === 'admin' ? 'avatar-accent' : '' %>"><%= initials(comment.author.name) %></span>
+                  <div class="comment-body">
+                    <div class="comment-head">
+                      <div class="comment-author">
+                        <strong><%= comment.author.name %></strong>
+                        <% if (comment.author.role === 'admin') { %>
+                          <span class="role-chip"><%- icon('shield') %> Поддержка</span>
+                        <% } %>
+                        <% if (comment.author.id === ticket.author.id) { %>
+                          <span class="role-chip role-chip-neutral">Автор</span>
+                        <% } %>
+                      </div>
+                      <div class="comment-meta">
+                        <time datetime="<%= new Date(comment.createdAt).toISOString() %>" title="<%= formatDateTime(comment.createdAt) %>"><%= formatRelative(comment.createdAt) %></time>
+                        <% if (canDeleteComment(currentUser, comment)) { %>
+                          <form method="post" action="/comments/<%= comment.id %>/delete" data-confirm="Удалить этот комментарий?">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button class="icon-button icon-button-danger" type="submit" title="Удалить комментарий" aria-label="Удалить комментарий"><%- icon('trash') %></button>
+                          </form>
+                        <% } %>
+                      </div>
+                    </div>
+                    <p class="comment-text"><%= comment.content %></p>
+                  </div>
+                </article>
+              <% }) %>
+            </div>
+          <% } %>
+
+          <form class="comment-form" id="comment-form" method="post" action="/tickets/<%= ticket.id %>/comments">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <span class="avatar avatar-sm avatar-accent"><%= initials(currentUser.fullName) %></span>
+            <div class="comment-form-body">
+              <label class="field">
+                <span class="field-label sr-only">Комментарий</span>
+                <textarea name="content" rows="4" maxlength="3000" placeholder="Напишите уточнение или задайте вопрос специалисту…" required></textarea>
+              </label>
+              <div class="comment-form-actions">
+                <span><%- icon('lock') %> Не указывайте пароли и персональные данные</span>
+                <button class="btn btn-primary" type="submit"><%- icon('message') %> Отправить</button>
+              </div>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <aside class="detail-aside">
+        <section class="panel panel-compact">
+          <h2 class="panel-title">Детали заявки</h2>
+          <dl class="detail-list">
+            <div>
+              <dt>Номер</dt>
+              <dd class="mono">#<%= String(ticket.id).padStart(5, '0') %></dd>
+            </div>
+            <div>
+              <dt>Статус</dt>
+              <dd><span class="badge badge-<%= statusMeta(ticket.status).tone %>"><span class="badge-dot"></span><%= statusMeta(ticket.status).label %></span></dd>
+            </div>
+            <div>
+              <dt>Приоритет</dt>
+              <dd><span class="priority-text priority-text-<%= ticket.priority %>"><%- icon('flag') %> <%= priorityMeta(ticket.priority).label %></span></dd>
+            </div>
+            <div>
+              <dt>Категория</dt>
+              <dd><%= ticket.category.name %></dd>
+            </div>
+            <div>
+              <dt>Автор</dt>
+              <dd>
+                <span class="person-cell">
+                  <span class="avatar avatar-xs"><%= initials(ticket.author.name) %></span>
+                  <span><%= ticket.author.name %><small><%= ticket.author.department || 'Без отдела' %></small></span>
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt>Исполнитель</dt>
+              <dd>
+                <% if (ticket.assignee) { %>
+                  <span class="person-cell">
+                    <span class="avatar avatar-xs avatar-accent"><%= initials(ticket.assignee.name) %></span>
+                    <span><%= ticket.assignee.name %><small>Служба поддержки</small></span>
+                  </span>
+                <% } else { %>
+                  <span class="text-muted"><%- icon('clock') %> Не назначен</span>
+                <% } %>
+              </dd>
+            </div>
+            <div>
+              <dt>Создана</dt>
+              <dd><%= formatDateTime(ticket.createdAt) %></dd>
+            </div>
+            <div>
+              <dt>Обновлена</dt>
+              <dd><%= formatDateTime(ticket.updatedAt) %></dd>
+            </div>
+          </dl>
+
+          <% if (isAdmin) { %>
+            <div class="admin-quick-actions">
+              <h3><%- icon('bolt') %> Быстрые действия</h3>
+              <div class="quick-action-list">
+                <% if (ticket.status !== 'in_progress') { %>
+                  <form method="post" action="/tickets/<%= ticket.id %>/status">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="status" value="in_progress">
+                    <input type="hidden" name="assigneeId" value="self">
+                    <button class="btn btn-soft btn-sm btn-block" type="submit"><%- icon('clock') %> Взять в работу</button>
+                  </form>
+                <% } %>
+                <% if (ticket.status !== 'done') { %>
+                  <form method="post" action="/tickets/<%= ticket.id %>/status">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="status" value="done">
+                    <button class="btn btn-success-soft btn-sm btn-block" type="submit"><%- icon('check') %> Отметить выполненной</button>
+                  </form>
+                <% } else { %>
+                  <form method="post" action="/tickets/<%= ticket.id %>/status">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="status" value="in_progress">
+                    <button class="btn btn-soft btn-sm btn-block" type="submit"><%- icon('refresh') %> Вернуть в работу</button>
+                  </form>
+                <% } %>
+                <a class="btn btn-ghost btn-sm btn-block" href="/tickets/<%= ticket.id %>/edit"><%- icon('edit') %> Изменить поля</a>
+              </div>
+            </div>
+          <% } %>
+        </section>
+
+        <section class="panel panel-compact">
+          <h2 class="panel-title"><%- icon('clock') %> История</h2>
+          <% if (history.length === 0) { %>
+            <p class="text-muted">Изменений пока нет.</p>
+          <% } else { %>
+            <ol class="timeline">
+              <% history.forEach((entry) => { %>
+                <li class="timeline-item">
+                  <span class="timeline-dot"></span>
+                  <div class="timeline-body">
+                    <% if (entry.fieldName === 'created') { %>
+                      <p>Заявка создана</p>
+                    <% } else if (entry.fieldName === 'updated') { %>
+                      <p>Заявка отредактирована</p>
+                    <% } else if (entry.fieldName === 'status') { %>
+                      <p>Статус: <span><%= entry.oldValue %></span> → <strong><%= entry.newValue %></strong></p>
+                    <% } else if (entry.fieldName === 'priority') { %>
+                      <p>Приоритет: <span><%= entry.oldValue %></span> → <strong><%= entry.newValue %></strong></p>
+                    <% } else if (entry.fieldName === 'assignee') { %>
+                      <p>Исполнитель: <span><%= entry.oldValue %></span> → <strong><%= entry.newValue %></strong></p>
+                    <% } else { %>
+                      <p><%= entry.newValue || 'Изменение' %></p>
+                    <% } %>
+                    <small><%= entry.actorName %> · <%= formatRelative(entry.createdAt) %></small>
+                  </div>
+                </li>
+              <% }) %>
+            </ol>
+          <% } %>
+        </section>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

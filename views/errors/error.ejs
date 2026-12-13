@@ -1,0 +1,40 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<%- include('../partials/flash') %>
+
+<main id="main" class="page-main error-main">
+  <div class="container">
+    <div class="error-panel">
+      <div class="error-visual" aria-hidden="true">
+        <span class="error-code"><%= status %></span>
+        <span class="error-icon">
+          <% if (status === 403) { %><%- icon('lock') %>
+          <% } else if (status === 404) { %><%- icon('search') %>
+          <% } else { %><%- icon('alert') %><% } %>
+        </span>
+      </div>
+      <div class="error-copy">
+        <span class="section-eyebrow">Ошибка <%= status %></span>
+        <h1><%= title %></h1>
+        <p><%= message %></p>
+        <div class="error-actions">
+          <a class="btn btn-primary" href="/"><%- icon('home') %> На главную</a>
+          <% if (currentUser) { %>
+            <a class="btn btn-soft" href="/tickets"><%- icon('ticket') %> К заявкам</a>
+          <% } else { %>
+            <a class="btn btn-soft" href="/login"><%- icon('login') %> Войти</a>
+          <% } %>
+          <a class="btn btn-ghost" href="/faq"><%- icon('help') %> Помощь</a>
+        </div>
+        <% if (status === 403) { %>
+          <p class="error-hint"><%- icon('shield') %> Если вам нужны расширенные права, обратитесь в IT-отдел.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

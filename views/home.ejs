@@ -1,0 +1,268 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<%- include('partials/flash') %>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
+    <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="live-dot"></span> Внутренняя служба поддержки</span>
+        <h1>IT-проблемы решаются, <span class="text-gradient">когда о них знают</span></h1>
+        <p class="hero-lead">
+          Создайте заявку и опишите проблему — специалисты возьмут её в работу.
+          Следите за статусом, приоритетом и общением в комментариях на одной странице.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="<%= currentUser ? '/tickets/new' : '/login?next=%2Ftickets%2Fnew' %>">
+            <%- icon('plus') %> Создать заявку
+          </a>
+          <a class="btn btn-glass btn-lg" href="#how">
+            <%- icon('arrow-right') %> Как это работает
+          </a>
+        </div>
+        <div class="hero-facts">
+          <div class="hero-fact">
+            <strong><%= overview.total %></strong>
+            <span>заявок за всё время</span>
+          </div>
+          <div class="hero-fact">
+            <strong><%= overview.done %></strong>
+            <span>успешно закрыто</span>
+          </div>
+          <div class="hero-fact">
+            <strong>&lt; 30 мин</strong>
+            <span>среднее время ответа</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="preview-window">
+          <div class="preview-topbar">
+            <div class="window-dots"><i></i><i></i><i></i></div>
+            <span class="preview-number">#00042</span>
+            <span class="badge badge-warning"><span class="badge-dot"></span>В работе</span>
+          </div>
+          <div class="preview-body">
+            <div class="preview-title-row">
+              <h3>Нет доступа к корпоративной почте</h3>
+              <span class="badge badge-priority-high"><%- icon('flag') %> Высокий</span>
+            </div>
+            <p class="preview-description">После смены пароля Outlook не подключается к серверу. Веб-версия также недоступна.</p>
+            <div class="preview-meta">
+              <span><%- icon('tag') %> Доступы</span>
+              <span><%- icon('message') %> 2 комментария</span>
+              <span><%- icon('clock') %> сегодня</span>
+            </div>
+            <div class="preview-progress">
+              <div class="preview-step is-done"><span><%- icon('check') %></span><small>Новая</small></div>
+              <div class="preview-line is-done"></div>
+              <div class="preview-step is-active"><span><%- icon('clock') %></span><small>В работе</small></div>
+              <div class="preview-line"></div>
+              <div class="preview-step"><span><%- icon('check') %></span><small>Выполнена</small></div>
+            </div>
+            <div class="preview-comment">
+              <span class="avatar avatar-sm">ОС</span>
+              <div>
+                <div class="preview-comment-head"><strong>Ольга Соколова</strong><span>5 мин назад</span></div>
+                <p>Проверяю учётную запись — похоже, не синхронизировался кэш пароля.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="floating-chip chip-success">
+          <span><%- icon('check-circle') %></span>
+          <div><strong>Статус обновлён</strong><small>Заявка взята в работу</small></div>
+        </div>
+        <div class="floating-chip chip-warning">
+          <span><%- icon('bolt') %></span>
+          <div><strong>Ответ за 12 минут</strong><small>Специалист на связи</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-band">
+    <div class="container stats-grid">
+      <div class="stat-card">
+        <span class="stat-icon stat-icon-blue"><%- icon('ticket') %></span>
+        <div><strong><%= overview.total %></strong><span>Всего заявок</span></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon stat-icon-amber"><%- icon('clock') %></span>
+        <div><strong><%= overview.in_progress %></strong><span>В работе сейчас</span></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon stat-icon-green"><%- icon('check-circle') %></span>
+        <div><strong><%= overview.done %></strong><span>Решено</span></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon stat-icon-violet"><%- icon('tag') %></span>
+        <div><strong><%= overview.categories_count %></strong><span>Категорий помощи</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="container">
+      <div class="section-heading">
+        <div>
+          <span class="section-eyebrow">Простой процесс</span>
+          <h2>От проблемы до решения — три шага</h2>
+        </div>
+        <p>Не нужно писать в мессенджеры и напоминать о себе. Вся история обращения сохраняется в системе.</p>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card">
+          <span class="step-number">01</span>
+          <span class="step-icon"><%- icon('edit') %></span>
+          <h3>Опишите проблему</h3>
+          <p>Создайте заявку: короткий заголовок, подробности, категория и приоритет. Чем точнее описание, тем быстрее решение.</p>
+          <a class="text-link" href="<%= currentUser ? '/tickets/new' : '/login?next=%2Ftickets%2Fnew' %>">Создать заявку <%- icon('arrow-right') %></a>
+        </article>
+        <article class="step-card">
+          <span class="step-number">02</span>
+          <span class="step-icon"><%- icon('shield') %></span>
+          <h3>Специалист берёт в работу</h3>
+          <p>Заявка получает исполнителя и статус «В работе». В комментариях можно уточнить детали и приложить информацию.</p>
+          <a class="text-link" href="/about">Кто помогает <%- icon('arrow-right') %></a>
+        </article>
+        <article class="step-card">
+          <span class="step-number">03</span>
+          <span class="step-icon"><%- icon('check-circle') %></span>
+          <h3>Следите за результатом</h3>
+          <p>Статус, приоритет и история изменений видны в карточке заявки. Когда проблема решена — заявка закрывается.</p>
+          <a class="text-link" href="/faq">Частые вопросы <%- icon('arrow-right') %></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tinted">
+    <div class="container">
+      <div class="section-heading">
+        <div>
+          <span class="section-eyebrow">Всё под контролем</span>
+          <h2>Понятный сервис для сотрудников и IT</h2>
+        </div>
+        <p>Прозрачные статусы, приоритеты и журнал изменений помогают не терять обращения и держать SLA.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <span class="feature-icon"><%- icon('search') %></span>
+          <h3>Поиск и фильтры</h3>
+          <p>Найдите заявку по номеру, заголовку или описанию. Отфильтруйте по статусу, приоритету и категории.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon"><%- icon('message') %></span>
+          <h3>Обсуждение в карточке</h3>
+          <p>Комментарии специалиста и автора собраны в одном месте — ничего не теряется в переписке.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon"><%- icon('clock') %></span>
+          <h3>Статусы и приоритеты</h3>
+          <p>«Новая», «В работе», «Выполнена» и три уровня приоритета показывают, что происходит с обращением.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon"><%- icon('shield') %></span>
+          <h3>Роли и безопасность</h3>
+          <p>Гость, пользователь и администратор видят только доступные им действия. Пароли хранятся в виде scrypt-хешей.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-heading">
+        <div>
+          <span class="section-eyebrow">Категории</span>
+          <h2>Выберите тему обращения</h2>
+        </div>
+        <p>Категория помогает сразу направить заявку нужному специалисту.</p>
+      </div>
+
+      <div class="category-grid">
+        <% const categoryIcons = { 'Оборудование': 'settings', 'Программное обеспечение': 'grid', 'Сеть и интернет': 'chart', 'Доступы и учётные записи': 'lock', 'Печать и сканирование': 'inbox', 'Другое': 'tag' }; %>
+        <% categories.forEach((category) => { %>
+          <a class="category-card" href="<%= currentUser ? `/tickets?category=${category.id}` : `/login?next=${encodeURIComponent(`/tickets?category=${category.id}`)}` %>">
+            <span class="category-icon"><%- icon(categoryIcons[category.name] || 'tag') %></span>
+            <span class="category-body">
+              <strong><%= category.name %></strong>
+              <small><%= category.ticketsCount %> <%= pluralize(category.ticketsCount, 'заявка', 'заявки', 'заявок') %></small>
+            </span>
+            <span class="category-arrow"><%- icon('arrow-right') %></span>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <% if (currentUser && latest.length > 0) { %>
+    <section class="section section-tinted">
+      <div class="container">
+        <div class="section-heading section-heading-row">
+          <div>
+            <span class="section-eyebrow">Последние обращения</span>
+            <h2>Что происходит сейчас</h2>
+          </div>
+          <a class="btn btn-soft" href="/tickets">Все заявки <%- icon('arrow-right') %></a>
+        </div>
+        <div class="ticket-list">
+          <% latest.forEach((ticket) => { %>
+            <%- include('partials/ticket-card', { ticket }) %>
+          <% }) %>
+        </div>
+      </div>
+    </section>
+  <% } %>
+
+  <% if (!currentUser) { %>
+    <section class="section section-tinted">
+      <div class="container">
+        <div class="guest-banner">
+          <div class="guest-banner-copy">
+            <span class="section-eyebrow">Личный кабинет</span>
+            <h2>Заявки и история обращений — после входа</h2>
+            <p>Авторизуйтесь, чтобы создать обращение, следить за статусом и общаться со специалистом в комментариях.</p>
+          </div>
+          <div class="guest-banner-actions">
+            <a class="btn btn-primary btn-lg" href="/login"><%- icon('login') %> Войти</a>
+            <a class="btn btn-soft btn-lg" href="/register"><%- icon('user') %> Создать аккаунт</a>
+          </div>
+          <div class="guest-banner-note">
+            <span><%- icon('shield') %> Роли: гость · пользователь · администратор</span>
+            <span><%- icon('lock') %> Доступ к заявкам только у сотрудников</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  <% } %>
+
+  <section class="section">
+    <div class="container">
+      <div class="cta-panel">
+        <div class="cta-glow" aria-hidden="true"></div>
+        <div class="cta-copy">
+          <span class="eyebrow eyebrow-light"><span class="live-dot"></span> Поддержка на связи</span>
+          <h2>Не откладывайте проблему на потом</h2>
+          <p>Опишите, что случилось, — остальное сделают специалисты. Среднее время первого ответа — до 30 минут в рабочее время.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-white btn-lg" href="<%= currentUser ? '/tickets/new' : '/login?next=%2Ftickets%2Fnew' %>"><%- icon('plus') %> Создать заявку</a>
+          <a class="btn btn-glass btn-lg" href="/about">О системе <%- icon('arrow-right') %></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

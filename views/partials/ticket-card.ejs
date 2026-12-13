@@ -1,0 +1,31 @@
+<article class="ticket-card ticket-card-<%= ticket.status %>">
+  <div class="ticket-card-main">
+    <div class="ticket-card-head">
+      <span class="ticket-no">#<%= String(ticket.id).padStart(5, '0') %></span>
+      <span class="badge badge-<%= statusMeta(ticket.status).tone %>">
+        <span class="badge-dot"></span><%= statusMeta(ticket.status).label %>
+      </span>
+      <span class="badge badge-outline badge-priority-<%= ticket.priority %>">
+        <%- icon('flag') %><%= priorityMeta(ticket.priority).label %>
+      </span>
+      <span class="ticket-card-time"><%= formatRelative(ticket.createdAt) %></span>
+    </div>
+
+    <h3 class="ticket-card-title">
+      <a href="/tickets/<%= ticket.id %>"><%= ticket.title %></a>
+    </h3>
+    <p class="ticket-card-description"><%= truncate(ticket.description, 170) %></p>
+
+    <div class="ticket-card-meta">
+      <span><%- icon('tag') %> <%= ticket.category.name %></span>
+      <span><%- icon('user') %> <%= ticket.author.name %></span>
+      <span><%- icon('message') %> <%= ticket.commentsCount %> <%= ticket.commentsCount === 1 ? 'комментарий' : (ticket.commentsCount > 1 && ticket.commentsCount < 5 ? 'комментария' : 'комментариев') %></span>
+      <% if (ticket.assignee) { %>
+        <span class="ticket-assignee"><%- icon('shield') %> <%= ticket.assignee.name %></span>
+      <% } else { %>
+        <span class="ticket-unassigned"><%- icon('clock') %> Ожидает исполнителя</span>
+      <% } %>
+    </div>
+  </div>
+  <span class="ticket-card-arrow" aria-hidden="true"><%- icon('arrow-right') %></span>
+</article>

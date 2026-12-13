@@ -1,0 +1,179 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<%- include('../partials/flash') %>
+
+<main id="main" class="page-main">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a><span>/</span>
+      <a href="/tickets">Заявки</a><span>/</span>
+      <span><%= mode === 'create' ? 'Новая заявка' : `#${String(ticket.id).padStart(5, '0')}` %></span>
+    </nav>
+
+    <div class="page-heading">
+      <div class="page-heading-copy">
+        <span class="section-eyebrow"><%= mode === 'create' ? 'Новое обращение' : 'Редактирование обращения' %></span>
+        <h1><%= mode === 'create' ? 'Создание заявки' : 'Редактирование заявки' %></h1>
+        <p>
+          <% if (mode === 'create') { %>
+            Опишите проблему как можно точнее: это поможет специалисту быстрее найти решение.
+          <% } else { %>
+            Заявка #<%= String(ticket.id).padStart(5, '0') %> · создана <%= formatDateTime(ticket.createdAt) %>
+          <% } %>
+        </p>
+      </div>
+      <a class="btn btn-ghost" href="<%= mode === 'create' ? '/tickets' : `/tickets/${ticket.id}` %>"><%- icon('arrow-left') %> Назад</a>
+    </div>
+
+    <div class="form-layout">
+      <form class="form-card" method="post" action="<%= mode === 'create' ? '/tickets' : `/tickets/${ticket.id}` %>" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <% if (errors.form) { %>
+          <div class="form-alert"><%- icon('alert') %> <%= errors.form %></div>
+        <% } %>
+
+        <div class="form-section">
+          <div class="form-section-head">
+            <h2>Основное</h2>
+            <span>Поля со звёздочкой обязательны</span>
+          </div>
+
+          <label class="field <%= errors.title ? 'has-error' : '' %>">
+            <span class="field-label">Заголовок <em>*</em></span>
+            <input type="text" name="title" value="<%= values.title || '' %>" maxlength="160" placeholder="Например: не работает принтер в кабинете 304" required>
+            <span class="field-hint">Коротко сформулируйте суть проблемы — до 160 символов</span>
+            <% if (errors.title) { %><span class="field-error"><%- icon('alert') %> <%= errors.title %></span><% } %>
+          </label>
+
+          <div class="form-row">
+            <label class="field <%= errors.categoryId ? 'has-error' : '' %>">
+              <span class="field-label">Категория <em>*</em></span>
+              <span class="select-wrap">
+                <select name="categoryId" required>
+                  <option value="">Выберите категорию</option>
+                  <% categories.forEach((category) => { %>
+                    <option value="<%= category.id %>" <%= Number(values.categoryId) === category.id ? 'selected' : '' %>><%= category.name %></option>
+                  <% }) %>
+                </select>
+                <%- icon('chevron-down', 'select-chevron') %>
+              </span>
+              <% if (errors.categoryId) { %><span class="field-error"><%- icon('alert') %> <%= errors.categoryId %></span><% } %>
+            </label>
+
+            <div class="field">
+              <span class="field-label">Приоритет <em>*</em></span>
+              <div class="choice-row">
+                <% PRIORITIES.forEach((priority) => { %>
+                  <label class="choice-card choice-<%= priority.value %>">
+                    <input type="radio" name="priority" value="<%= priority.value %>" <%= values.priority === priority.value ? 'checked' : '' %>>
+                    <span class="choice-indicator"></span>
+                    <span class="choice-copy">
+                      <strong><%= priority.label %></strong>
+                      <small><%= priority.description %></small>
+                    </span>
+                  </label>
+                <% }) %>
+              </div>
+              <% if (errors.priority) { %><span class="field-error"><%- icon('alert') %> <%= errors.priority %></span><% } %>
+            </div>
+          </div>
+
+          <label class="field <%= errors.description ? 'has-error' : '' %>">
+            <span class="field-label">Описание проблемы <em>*</em></span>
+            <textarea name="description" rows="8" maxlength="5000" data-counter placeholder="Что произошло? Когда началось? Какие действия уже пробовали? Какие сообщения об ошибке видите?" required><%= values.description || '' %></textarea>
+            <span class="field-hint field-hint-row">
+              <span>Минимум 10 символов. Не указывайте пароли и другие секретные данные.</span>
+              <span data-counter-output>0 / 5000</span>
+            </span>
+            <% if (errors.description) { %><span class="field-error"><%- icon('alert') %> <%= errors.description %></span><% } %>
+          </label>
+        </div>
+
+        <% if (isAdmin) { %>
+          <div class="form-section">
+            <div class="form-section-head">
+              <h2>Служебные поля</h2>
+              <span>Доступно администратору</span>
+            </div>
+
+            <div class="form-row">
+              <label class="field <%= errors.status ? 'has-error' : '' %>">
+                <span class="field-label">Статус</span>
+                <span class="select-wrap">
+                  <select name="status">
+                    <% STATUSES.forEach((status) => { %>
+                      <option value="<%= status.value %>" <%= values.status === status.value ? 'selected' : '' %>><%= status.label %></option>
+                    <% }) %>
+                  </select>
+                  <%- icon('chevron-down', 'select-chevron') %>
+                </span>
+                <% if (errors.status) { %><span class="field-error"><%- icon('alert') %> <%= errors.status %></span><% } %>
+              </label>
+
+              <label class="field <%= errors.assigneeId ? 'has-error' : '' %>">
+                <span class="field-label">Исполнитель</span>
+                <span class="select-wrap">
+                  <select name="assigneeId">
+                    <option value="">Не назначен</option>
+                    <% assignees.forEach((assignee) => { %>
+                      <option value="<%= assignee.id %>" <%= Number(values.assigneeId) === assignee.id ? 'selected' : '' %>><%= assignee.fullName %></option>
+                    <% }) %>
+                  </select>
+                  <%- icon('chevron-down', 'select-chevron') %>
+                </span>
+                <% if (errors.assigneeId) { %><span class="field-error"><%- icon('alert') %> <%= errors.assigneeId %></span><% } %>
+              </label>
+            </div>
+          </div>
+        <% } else if (mode === 'edit') { %>
+          <div class="form-note">
+            <%- icon('lock') %>
+            <p>Пока заявка находится в статусе «Новая», вы можете редактировать её. После взятия в работу изменения блокируются — продолжить общение можно в комментариях.</p>
+          </div>
+        <% } %>
+
+        <div class="form-actions">
+          <button class="btn btn-primary btn-lg" type="submit">
+            <%- icon(mode === 'create' ? 'plus' : 'check') %>
+            <%= mode === 'create' ? 'Создать заявку' : 'Сохранить изменения' %>
+          </button>
+          <a class="btn btn-ghost btn-lg" href="<%= mode === 'create' ? '/tickets' : `/tickets/${ticket.id}` %>">Отмена</a>
+        </div>
+      </form>
+
+      <aside class="form-aside">
+        <div class="aside-card aside-card-accent">
+          <span class="aside-icon"><%- icon('sparkles') %></span>
+          <h3>Как описать проблему</h3>
+          <ul class="check-list">
+            <li>Что именно не работает</li>
+            <li>Когда проблема появилась</li>
+            <li>Код ошибки или текст сообщения</li>
+            <li>Что уже пробовали сделать</li>
+            <li>Насколько проблема блокирует работу</li>
+          </ul>
+        </div>
+        <div class="aside-card">
+          <span class="aside-icon"><%- icon('clock') %></span>
+          <h3>Что будет дальше</h3>
+          <ol class="number-list">
+            <li>Заявка появится в списке со статусом «Новая».</li>
+            <li>Специалист назначит исполнителя и возьмёт её в работу.</li>
+            <li>Вы получите ответ в комментариях.</li>
+            <li>После решения статус сменится на «Выполнена».</li>
+          </ol>
+        </div>
+        <div class="aside-card aside-card-muted">
+          <%- icon('shield') %>
+          <p>Все действия с заявкой фиксируются в истории: кто и когда изменил статус, приоритет или исполнителя.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

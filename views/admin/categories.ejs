@@ -1,0 +1,113 @@
+<%- include('../partials/head', { bodyClass: 'admin-body' }) %>
+<%- include('../partials/header') %>
+<%- include('../partials/flash') %>
+
+<main id="main" class="page-main">
+  <div class="container">
+    <div class="admin-layout">
+      <%- include('../partials/admin-nav') %>
+
+      <div class="admin-content">
+        <div class="page-heading">
+          <div class="page-heading-copy">
+            <span class="section-eyebrow"><%- icon('tag') %> Администрирование</span>
+            <h1>Категории</h1>
+            <p>Категории помогают направлять заявки нужным специалистам. Всего: <strong><%= categories.length %></strong>.</p>
+          </div>
+        </div>
+
+        <div class="admin-split">
+          <section class="panel panel-sticky">
+            <div class="panel-head">
+              <h2><%- icon('plus') %> Новая категория</h2>
+            </div>
+            <form class="stack-form" method="post" action="/admin/categories">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <label class="field">
+                <span class="field-label">Название <em>*</em></span>
+                <input type="text" name="name" maxlength="100" placeholder="Например, Мобильные устройства" required>
+                <span class="field-hint">От 2 до 100 символов, название уникально</span>
+              </label>
+              <label class="field">
+                <span class="field-label">Описание</span>
+                <textarea name="description" rows="3" maxlength="300" placeholder="Какие обращения относятся к категории"></textarea>
+              </label>
+              <button class="btn btn-primary btn-block" type="submit"><%- icon('plus') %> Добавить категорию</button>
+            </form>
+            <div class="form-note form-note-compact">
+              <%- icon('help') %>
+              <p>Удалить можно только категорию без привязанных заявок.</p>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2><%- icon('list') %> Список категорий</h2>
+              <span class="panel-meta"><%= categories.length %> шт.</span>
+            </div>
+
+            <% if (categories.length === 0) { %>
+              <div class="empty-state empty-state-compact">
+                <span class="empty-icon"><%- icon('tag') %></span>
+                <h2>Категорий нет</h2>
+                <p>Добавьте первую категорию, чтобы сотрудники могли выбирать тему обращения.</p>
+              </div>
+            <% } else { %>
+              <div class="category-admin-list">
+                <% categories.forEach((category) => { %>
+                  <article class="category-admin-item">
+                    <div class="category-admin-main">
+                      <span class="category-admin-icon"><%- icon('tag') %></span>
+                      <div class="category-admin-copy">
+                        <div class="category-admin-title">
+                          <strong><%= category.name %></strong>
+                          <span class="count-badge"><%= category.ticketsCount %> <%= pluralize(category.ticketsCount, 'заявка', 'заявки', 'заявок') %></span>
+                        </div>
+                        <p><%= category.description || 'Без описания' %></p>
+                      </div>
+                      <div class="category-admin-actions">
+                        <details class="row-editor">
+                          <summary class="btn btn-soft btn-sm"><%- icon('edit') %> Изменить</summary>
+                          <div class="row-editor-panel">
+                            <form class="stack-form" method="post" action="/admin/categories/<%= category.id %>">
+                              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                              <label class="field">
+                                <span class="field-label">Название</span>
+                                <input type="text" name="name" value="<%= category.name %>" maxlength="100" required>
+                              </label>
+                              <label class="field">
+                                <span class="field-label">Описание</span>
+                                <textarea name="description" rows="2" maxlength="300"><%= category.description || '' %></textarea>
+                              </label>
+                              <div class="row-editor-actions">
+                                <button class="btn btn-primary btn-sm" type="submit"><%- icon('check') %> Сохранить</button>
+                              </div>
+                            </form>
+                          </div>
+                        </details>
+
+                        <% if (category.ticketsCount === 0) { %>
+                          <form method="post" action="/admin/categories/<%= category.id %>/delete" data-confirm="Удалить категорию «<%= category.name %>»?">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button class="icon-button icon-button-danger" type="submit" title="Удалить категорию" aria-label="Удалить категорию"><%- icon('trash') %></button>
+                          </form>
+                        <% } else { %>
+                          <button class="icon-button" type="button" disabled title="Нельзя удалить: к категории привязаны заявки"><%- icon('lock') %></button>
+                        <% } %>
+                      </div>
+                    </div>
+                  </article>
+                <% }) %>
+              </div>
+            <% } %>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

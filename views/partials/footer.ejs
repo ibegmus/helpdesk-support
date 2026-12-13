@@ -1,0 +1,50 @@
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand brand-footer" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="3.6"></circle>
+            <path d="m5.6 5.6 3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"></path>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">Help<strong>Desk</strong></span>
+          <span class="brand-tagline">служба поддержки</span>
+        </span>
+      </a>
+      <p>Внутренняя система обработки заявок: от первого сообщения до закрытия обращения.</p>
+      <div class="footer-note"><%- icon('shield') %> Прозрачный процесс и история каждого изменения</div>
+    </div>
+
+    <div class="footer-col">
+      <h3>Разделы</h3>
+      <a href="/">Главная</a>
+      <a href="/tickets">Заявки</a>
+      <a href="/about">О системе</a>
+      <a href="/faq">Вопросы и ответы</a>
+    </div>
+
+    <div class="footer-col">
+      <h3>Поддержка</h3>
+      <a href="mailto:support@helpdesk.local"><%- icon('mail') %> support@helpdesk.local</a>
+      <a href="tel:+74950000000"><%- icon('phone') %> +7 (495) 000-00-00</a>
+      <span class="footer-muted"><%- icon('clock') %> Пн–Пт, 09:00–18:00</span>
+      <span class="footer-muted"><%- icon('building') %> Кабинет 210, IT-отдел</span>
+    </div>
+
+    <div class="footer-col">
+      <h3>Технологии</h3>
+      <span class="footer-muted">Node.js + Express.js</span>
+      <span class="footer-muted">PostgreSQL · SQL без ORM</span>
+      <span class="footer-muted">EJS · REST API</span>
+      <a href="/api/health">Статус API <%- icon('external') %></a>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© <%= currentYear %> HelpDesk. Внутренний проект технической поддержки.</span>
+    <span>Учебный проект · Express.js + PostgreSQL</span>
+  </div>
+</footer>

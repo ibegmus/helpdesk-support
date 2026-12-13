@@ -1,0 +1,12 @@
+<% if (flash) { %>
+  <div class="toast toast-<%= flash.type %>" role="status" data-toast>
+    <span class="toast-icon">
+      <% if (flash.type === 'success') { %><%- icon('check-circle') %>
+      <% } else if (flash.type === 'error') { %><%- icon('alert') %>
+      <% } else if (flash.type === 'warning') { %><%- icon('clock') %>
+      <% } else { %><%- icon('help') %><% } %>
+    </span>
+    <span class="toast-message"><%= flash.message %></span>
+    <button class="toast-close" type="button" aria-label="Закрыть уведомление" data-toast-close><%- icon('x') %></button>
+  </div>
+<% } %>
