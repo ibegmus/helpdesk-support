@@ -2,17 +2,22 @@
 
 const { Pool, types } = require('pg');
 const config = require('../config');
+const { sslOptions } = require('./connection');
 
 // BIGINT (OID 20) из PostgreSQL по умолчанию приходит строкой.
 // Для идентификаторов и счётчиков проекта достаточно Number.
 types.setTypeParser(types.builtins.INT8, (value) => Number(value));
 types.setTypeParser(types.builtins.NUMERIC, (value) => Number(value));
 
+const ssl = sslOptions(config.databaseUrl);
+
 const pool = new Pool({
   connectionString: config.databaseUrl,
-  max: 10,
-  idleTimeoutMillis: 30_000,
-  connectionTimeoutMillis: 5_000,
+  ...(ssl ? { ssl } : {}),
+  // В serverless (Vercel) держим мало соединений на инстанс, чтобы не исчерпать пул Supabase.
+  max: config.isProduction ? 2 : 10,
+  idleTimeoutMillis: config.isProduction ? 10_000 : 30_000,
+  connectionTimeoutMillis: 10_000,
   application_name: 'helpdesk-web',
 });
 

@@ -3,6 +3,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { Client, Pool } = require('pg');
+const { sslOptions } = require('../src/db/connection');
 
 require('dotenv').config();
 
@@ -11,7 +12,10 @@ const databaseUrl =
 
 const reset = process.argv.includes('--reset');
 const seedRequested = !process.argv.includes('--no-seed');
-const databaseName = decodeURIComponent(new URL(databaseUrl).pathname.replace(/^\//, ''));
+const parsedUrl = new URL(databaseUrl);
+const databaseName = decodeURIComponent(parsedUrl.pathname.replace(/^\//, ''));
+const isLocalHost = /^(localhost|127\.0\.0\.1|\[::1\]|::1)$/.test(parsedUrl.hostname);
+const ssl = sslOptions(databaseUrl);
 
 if (!/^[a-zA-Z0-9_]+$/.test(databaseName)) {
   console.error(`Некорректное имя базы данных: ${databaseName}`);
@@ -22,7 +26,7 @@ async function ensureDatabase() {
   const maintenanceUrl = new URL(databaseUrl);
   maintenanceUrl.pathname = '/postgres';
 
-  const client = new Client({ connectionString: maintenanceUrl.toString() });
+  const client = new Client({ connectionString: maintenanceUrl.toString(), ...(ssl ? { ssl } : {}) });
   await client.connect();
   try {
     const { rowCount } = await client.query('SELECT 1 FROM pg_database WHERE datname = $1', [
@@ -41,9 +45,13 @@ async function ensureDatabase() {
 
 async function main() {
   console.log('Подготовка PostgreSQL...');
-  await ensureDatabase();
+  if (isLocalHost) {
+    await ensureDatabase();
+  } else {
+    console.log(`Удалённая БД «${databaseName}»: создание базы пропущено (управляется хостингом)`);
+  }
 
-  const client = new Client({ connectionString: databaseUrl });
+  const client = new Client({ connectionString: databaseUrl, ...(ssl ? { ssl } : {}) });
   await client.connect();
 
   try {
@@ -60,7 +68,7 @@ async function main() {
 
     if (seedRequested) {
       const { seed } = require('../db/seed');
-      const pool = new Pool({ connectionString: databaseUrl });
+      const pool = new Pool({ connectionString: databaseUrl, ...(ssl ? { ssl } : {}) });
       try {
         const result = await seed(pool);
         if (result.seeded) {
